@@ -7,6 +7,8 @@ import type { RestPushApi, RestPushReconnectReason } from './useRestPush';
 interface RestPushControlProps {
   restPush: RestPushApi;
   timer: Pick<RestTimerApi, 'endsAt'>;
+  /** Без собственной рамки и отступов — для карточки на главной. */
+  plain?: boolean;
 }
 
 const RECONNECT_TEXT: Record<RestPushReconnectReason, string> = {
@@ -17,12 +19,13 @@ const RECONNECT_TEXT: Record<RestPushReconnectReason, string> = {
 };
 
 /** Управление системными уведомлениями об окончании отдыха на экране активной тренировки. */
-export function RestPushControl({ restPush, timer }: RestPushControlProps) {
+export function RestPushControl({ restPush, timer, plain = false }: RestPushControlProps) {
   const { state, reason, message, syncFailed } = restPush;
   if (state === 'checking') return null;
 
   const shellClass = cn(
-    'flex flex-wrap items-start gap-2 rounded-xl border p-3 text-sm [&_button]:min-h-11',
+    'flex flex-wrap items-start gap-2 text-sm [&_button]:min-h-11',
+    !plain && 'rounded-xl border p-3',
     state === 'unsupported' || state === 'server-off' ? 'border-dashed text-muted-foreground' : null,
     state === 'unreachable' || state === 'error' ? 'border-destructive/60 text-destructive' : null,
     state === 'denied' || state === 'reconnect' ? 'border-primary/40' : null,

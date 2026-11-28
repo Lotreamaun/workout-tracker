@@ -45,7 +45,7 @@ export interface RestPushApi {
   message: string | null;
   /** Последнее изменение таймера не доставлено — доставка повторяется автоматически. */
   syncFailed: boolean;
-  /** Подписка и запрос разрешения начинаются прямо в обработчике нажатия. */
+  /** Подписка и запрос разрешения начинаются прямо в обработчике нажатия; активная сессия не требуется. */
   enable: (currentEndsAt: number | null) => void;
   disable: () => void;
   retry: (currentEndsAt: number | null) => void;
@@ -229,13 +229,14 @@ export function useRestPush(sessionId: string | undefined): RestPushApi {
 
   const enable = useCallback(
     async (currentEndsAt: number | null) => {
-      if (busy.current || !sessionId || registration == null || !serverPublicKey) return;
+      if (busy.current || registration == null || !serverPublicKey) return;
       busy.current = true;
       verifySeq.current += 1;
       setReason(null);
       setMessage(null);
       setPhase('busy');
-      restPushTimerSync.schedule(sessionId, currentEndsAt);
+      // Вне тренировки подписываем устройство без срока: отправлять пока нечего.
+      if (sessionId) restPushTimerSync.schedule(sessionId, currentEndsAt);
       try {
         const publicKey = serverPublicKey;
         const applicationServerKey = urlBase64ToUint8Array(publicKey);

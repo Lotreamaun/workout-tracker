@@ -1,11 +1,13 @@
 import { ChevronRight, LoaderCircle } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link, useOutletContext } from 'react-router';
 import { ApiErrorState } from '@/components/ApiErrorState';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { RestPushCard } from '@/features/rest-push/RestPushCard';
 import { formatDateTime, formatSetsProgress, formatTime } from '@/features/sessions/format';
 import { useSessions } from '@/features/sessions/hooks';
 import { StartWorkoutButton } from '@/features/sessions/StartWorkoutButton';
+import type { ActiveSessionContext } from '@/features/sessions/useRestTimer';
 import { useWorkouts } from '@/features/workouts/hooks';
 
 function Loading({ children }: { children: string }) {
@@ -21,6 +23,7 @@ export function HomePage() {
   const workouts = useWorkouts();
   const recent = useSessions('completed', 5);
   const activeSession = active.data?.[0];
+  const { timer, restPush } = useOutletContext<ActiveSessionContext>();
 
   return (
     <section className="space-y-8">
@@ -41,6 +44,8 @@ export function HomePage() {
           </Button>
         </Card>
       )}
+
+      <RestPushCard restPush={restPush} timer={timer} />
 
       <section aria-labelledby="quick-start" className="space-y-3">
         <h2 id="quick-start" className="text-lg font-semibold">
